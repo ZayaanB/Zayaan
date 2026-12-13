@@ -15,7 +15,7 @@ const text = `
 ╚═══════════════════════╝
 
 ╔═ Socials ═══════════════╗
-║ Mail     ⇒ zayaan1509@gmail.com
+║ Mail     ⇒ zayaan.bhanwadia07@gmail.com
 ║ GitHub   ⇒ https://github.com/ZayaanB
 ║ LinkedIn ⇒ https://www.linkedin.com/in/zayaan-bhan
 ╚═══════════════════════╝

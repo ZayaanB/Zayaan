@@ -185,7 +185,7 @@
                     </button>
 
                     <!-- Download Resume -->
-                    <a class="js-resume item is-resume" href="Zayaan_Bhanwadia_Resume.pdf" download>
+                    <a class="js-resume item is-resume" href="Zayaan_Bhanwadia_Fall.pdf" download>
                         <div class="button-inner">
                             <div class="icon-container">
                                 <span class="text-icon">Download Resume</span>
@@ -246,14 +246,16 @@
                                 <p class="text">This is my portfolio. Drive around to explore my <strong>Projects</strong> and <strong>Experience</strong>, and discover the secrets of this world.</p>
                                 <p class="text">I'm specializing in <strong>Software Engineering</strong> with a <strong>Statistics minor (Co-op)</strong>, graduating in June 2029. I'm on the Dean's List, a three-time hackathon winner, a UTRA Web Developer, and VP Technology at the CS Association.</p>
                                 <div class="title">Work Experience</div>
-                                <p class="text"><strong>AMD</strong> — Software Engineer Intern (GPU Software/HIP Runtime)<br><span class="text-small text-faded">May 2027 – Aug. 2027 · Markham, ON</span></p>
-                                <p class="text"><strong>Autodesk</strong> — Software Developer Intern (Backend/Cloud Platform)<br><span class="text-small text-faded">Jan. 2027 – Apr. 2027 · Toronto, ON</span></p>
+                                <p class="text"><strong>AMD</strong> — Incoming Software Engineer Intern (GPU Software/HIP Runtime)<br><span class="text-small text-faded">May 2027 – Aug. 2027 · Markham, ON</span></p>
+                                <p class="text"><strong>Autodesk</strong> — Incoming Software Developer Intern (Backend Platform)<br><span class="text-small text-faded">Jan. 2027 – Apr. 2027 · Toronto, ON</span></p>
                                 <details class="text">
                                     <summary><strong>FreshBooks</strong> — Software Developer Intern (Full Stack)<br><span class="text-small text-faded">Sept. 2026 – Present · Toronto, ON</span></summary>
                                     <ul>
                                         <li>Shortened bank page load time by 86% (700 ms to 100 ms) by moving a blocking API request to the background.</li>
-                                        <li>Cut latency by 92% over 20 benchmark calls by caching invoices and paginated data in Redis with TTL and LRU.</li>
+                                        <li>Cut invoice and paginated-data latency by 92% in benchmarks by adding Redis caching with TTL and LRU eviction.</li>
                                         <li>Built backend audit logging for five bank connection event types, giving users and Support a clear connection history.</li>
+                                        <li>Reduced CI/CD migration image overhead by 52% across 10 services by caching Docker images by content hash.</li>
+                                        <li>Built Jira and GitHub connectors, APIs, and a dashboard for an AI tool that opened pull requests for 90% of test tickets.</li>
                                         <li>Unified Plaid and Yodlee bank connections across backend services and Ember for staged rollout to 100% of users.</li>
                                         <li>Prototyped row-level locks on IDs and duplicates to replace two system-level locks for concurrent bank imports.</li>
                                     </ul>
@@ -272,6 +274,7 @@
                                     <ul>
                                         <li>Prevented duplicate charges under 50+ simultaneous requests by deduplicating payment events in the database.</li>
                                         <li>Secured a public endpoint with validation, rate limiting, and geolocation checks, cutting spam by 80%.</li>
+                                        <li>Built an embeddable widget platform that routed form submissions to a central dashboard through a one-line script tag.</li>
                                     </ul>
                                 </details>
                                 <details class="text">
@@ -284,7 +287,7 @@
                                 <div class="title">Project Highlights</div>
                                 <p class="text"><strong>Atlas:</strong> A globe-first investigation app connecting news, places, historical measurements, and dated imagery with source-linked Gemini assistance. Find the <strong>Atlas Globe</strong> on the map to explore its observatory.</p>
                                 <p class="text"><strong>Embedded Key-Value Store:</strong> A C++20 storage engine with 16 disk-backed shards, automatic compaction, and crash recovery. Batching 1,000 writes per disk sync increased throughput from 4.2K to 1.9M ops/sec in a 95%-read benchmark.</p>
-                                <p class="text"><strong>Context Sync Extension:</strong> TypeScript and the VS Code Extension API. Reached 750+ downloads, reduced token use by 25%+ with weighted-graph context selection, and compacted chat summaries by 30%+ with a Markdown schema.</p>
+                                <p class="text"><strong>Context Sync Extension:</strong> A TypeScript VS Code extension with 900+ downloads that shares AI chat context across environments. Combining lexical retrieval with weighted Dijkstra search raised recall from 67% to 93% across eight synthetic cases.</p>
                                 <p class="text">Explore my <strong>Computing Workshop</strong>, <strong>Halo Healthcare pavilion</strong>, and <strong>Ref.AI table tennis court</strong>. Open the map and click a location to travel there. Drive up to a prompt and press Enter to interact.</p>
                                 <details class="text">
                                     <summary><strong>Technical Skills</strong></summary>
@@ -293,7 +296,7 @@
                                     <p>PostgreSQL, MySQL, Redis, AWS, Azure, Vercel, Supabase, MongoDB.</p>
                                     <p>Linux, Docker, Git, GitHub, Prometheus, Grafana, Claude Code, Codex.</p>
                                 </details>
-                                <p class="text"><a href="Zayaan_Bhanwadia_Resume.pdf" download>Download my resume</a> for the full details.</p>
+                                <p class="text"><a href="Zayaan_Bhanwadia_Fall.pdf" download>Download my resume</a> for the full details.</p>
                             </div>
                         </div>
 
@@ -837,8 +840,8 @@
                 <div class="container"><div class="content">
                     <button class="js-close close js-main-focus" aria-label="Close Context Sync overview"><img class="icon is-default" src="ui/close.svg" alt=""></button>
                     <h2 class="title">Context Sync</h2>
-                    <p class="text">A <strong>VS Code extension</strong> built with TypeScript and the VS Code Extension API, with <strong>750+ downloads</strong>.</p>
-                    <p class="text"><strong>Weighted-graph context selection</strong> reduces token use by <strong>25%+</strong>. A structured Markdown schema compacts chat summaries by <strong>30%+</strong>, helping carry useful context between conversations.</p>
+                    <p class="text">A <strong>VS Code extension</strong> built with TypeScript and the VS Code Extension API, with <strong>900+ downloads</strong>.</p>
+                    <p class="text">Combining lexical retrieval with weighted Dijkstra search raised recall from <strong>67% to 93%</strong> across eight synthetic cases. In a separate comparison, keyword ranking found all <strong>13 relevant notes</strong> with <strong>19% fewer context bytes</strong> than graph-based hybrid search.</p>
                     <p class="text">Use <strong>Sync context</strong> at this platform to watch context travel from the source terminal into compressed memory, then transfer to the target terminal.</p>
                     <p class="text"><a href="https://github.com/ZayaanB/Context-Sync" target="_blank" rel="noreferrer">Context Sync on GitHub ↗</a></p>
                 </div></div>
