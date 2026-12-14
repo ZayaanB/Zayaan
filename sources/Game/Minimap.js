@@ -13,9 +13,8 @@ export class Minimap
         const landmarks=this.element.querySelector('.js-minimap-landmarks')
         for(const location of locations)
         {
-            const respawn=this.game.respawns.getByName(location.respawnName)
-            if(!respawn)continue
-            const coordinates=this.map.worldToMap(respawn.position)
+            const coordinates=this.map.locationToMap(location)
+            if(!coordinates)continue
             const marker=document.createElement('span')
             marker.className='minimap-landmark'
             if(location.respawnName==='sentinel')marker.classList.add('is-sentinel')
