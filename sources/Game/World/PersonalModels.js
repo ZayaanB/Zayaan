@@ -76,12 +76,17 @@ export function buildCourt()
     for(const x of [-1.85,1.85]) k.cylinder('netPost',0.04,0.7,[x,1.89,0],'white')
     for(let i=0;i<=12;i++) k.box('netString',[0.015,0.48,0.02],[-1.8+i*0.3,1.89,0],'white')
     for(let i=0;i<4;i++) k.box('netString',[3.65,0.015,0.02],[0,1.66+i*0.15,0],'white')
+    const cameras = []
     for(const x of [-3.3,3.3])
     {
         k.box('cameraPost',[0.24,3.7,0.24],[x,1.9,-2.5],'steel',true)
         k.box('cameraArm',[1.3,0.1,0.1],[x-Math.sign(x)*0.6,3.73,-2.5],'dark')
-        k.box('trackingCamera',[0.35,0.2,0.3],[x-Math.sign(x)*1.2,3.6,-2.5],'white')
-        k.box('cameraLens',[0.16,0.06,0.16],[x-Math.sign(x)*1.2,3.47,-2.5],'mint')
+        const camera = new THREE.Group()
+        camera.position.set(x - Math.sign(x) * 1.2, 3.6, -2.5)
+        k.root.add(camera)
+        k.mesh('trackingCamera', new THREE.BoxGeometry(0.35, 0.2, 0.3), [0, 0, 0], 'white', camera)
+        k.mesh('cameraLens', new THREE.CylinderGeometry(0.11, 0.13, 0.16, 10), [0, -0.18, 0], 'teal', camera)
+        cameras.push(camera)
     }
     const paddles = []
     for(const side of [-1,1])
@@ -97,7 +102,7 @@ export function buildCourt()
     const score = k.panel('scoreboard',[3.1,1.28],[0,3.65,-3.55])
     const ball = k.sphere('trackedBall',0.11,[0,2.25,2.5],'amberGlow')
     const trail = Array.from({length:8},(_,i)=>k.sphere(`ballTrail${i}`,0.07 - i * 0.006,[0,2.25,2.5],i < 3 ? 'amberGlow' : 'glow'))
-    return { ...k, score, ball, trail, paddles, ...courtDetails(k) }
+    return { ...k, score, ball, trail, paddles, cameras, ...courtDetails(k) }
 }
 
 export function buildWorkshop()
@@ -134,20 +139,23 @@ export function buildWorkshop()
     for(const x of [-1.1,1.1]) for(const z of [0.1,0.9]) k.box('benchLeg',[0.12,1.04,0.12],[x,0.56,z],'dark')
 
     k.box('terminalStand',[0.11,0.45,0.1],[0,1.42,0.2],'dark')
-    const terminal=k.display('terminal',[1.28,0.75],[0,1.92,0.275])
+    const terminal=k.display('terminal',[1.55,0.94],[0,1.96,0.34])
+    terminal.parent.rotation.x=-0.24
     k.box('keyboard',[0.95,0.055,0.28],[0,1.25,0.8],'white')
     for(let i=0;i<5;i++) k.box('keyboardKey',[0.09,0.012,0.07],[-0.36+i*0.16,1.285,0.8],'dark')
     const chats=[]
-    for(const [x,z] of [[-0.9,-0.5],[0.9,-0.5]])
+    for(const x of [-1.2,1.2])
     {
-        chats.push(k.display('chatContext',[1.02,0.74],[x,2.95,z]))
+        k.box('rackSignBracket',[0.11,0.22,0.12],[x,3.07,-1.67],'steel')
+        const rackSign=k.display('rackSign',[1.05,0.41],[x,3.31,-1.61])
+        rackSign.parent.rotation.x=-0.13
+        chats.push(rackSign)
     }
     const packets=Array.from({length:6},(_,i)=>k.sphere(`dataPacket${i}`,0.095,[-1.5,1.8,0.7],'glow'))
     const sign=k.display('workshopSign',[2.6,0.65],[0,3.8,-3.1])
     const links=[]
     for(const x of [-1.2,1.2])
         links.push(k.box('rackDataRail',[0.055,0.035,2.5],[x,0.075,-0.65],'glow'))
-    k.box('chatDataRail',[1.8,0.035,0.035],[0,2.66,-0.43],'glow')
     return { ...k, fans, indicators, racks, terminal, chats, packets, sign, links, ...workshopDetails(k) }
 }
 
@@ -170,8 +178,8 @@ export function buildHealthcare()
     {
         const caster=k.cylinder('cartWheel',0.1,0.08,[x,0.11,z],'dark'); caster.rotation.x=Math.PI/2
     }
-    k.box('clinicalMonitor',[1.42,1.05,0.12],[2.1,1.8,0.55],'dark')
-    const monitor=k.panel('clinicalScreen',[1.23,0.86],[2.1,1.8,0.625])
+    const monitor=k.display('clinicalScreen',[1.46,1.06],[2.1,1.82,0.65])
+    monitor.parent.rotation.x=-0.23
     k.box('workstation',[1.55,0.16,0.65],[2.1,1.05,-1.8],'wood',true)
     k.box('workstationBase',[0.55,0.95,0.4],[2.1,0.53,-1.8],'white')
     k.box('recordMonitor',[1.2,0.75,0.1],[2.1,1.6,-2],'dark')
@@ -195,12 +203,11 @@ export function buildContextBridge()
     }
     k.box('linkBase',[4.6,0.18,0.3],[0,0.85,0.25],'dark')
     k.box('illuminatedLink',[4.6,0.07,0.13],[0,0.98,0.25],'glow')
-    k.cylinder('memoryPedestal',0.65,0.8,[0,0.45,0.25],'dark')
-    const memory=k.mesh('compressedMemory',new THREE.OctahedronGeometry(0.42),[0,1.6,0.25],'glow')
+    k.box('pressPedestal',[1.25,1.05,0.68],[0,0.59,0.83],'steel')
     const cards=Array.from({length:6},(_,i)=>k.box(`contextCard${i}`,[0.18,0.18,0.18],[-2.35,1.6+i*0.08,0.4],'glow'))
     const sign=k.display('contextBridgeSign',[3.6,1.15],[0,3.65,-1.8])
     const pulses=Array.from({length:10},(_,i)=>k.sphere(`linkPulse${i}`,0.065,[0,1.05,0.25],'glow'))
-    return {...k,terminals,memory,cards,sign,pulses,...contextDetails(k,cards)}
+    return {...k,terminals,cards,sign,pulses,...contextDetails(k,cards)}
 }
 
 
@@ -288,9 +295,11 @@ export function buildSentinel()
     for(const x of [-3.1,3.1]) k.box('stageLight',[0.08,0.025,4.8],[x,0.365,0],'glow')
     const torso=new THREE.Group();torso.position.set(0,4.65,0);k.root.add(torso)
     const part=(name,size,pos,mat='teal',parent=torso)=>k.mesh(name,new THREE.BoxGeometry(...size),pos,mat,parent)
+    const legs=[]
     for(const side of [-1,1])
     {
         const x=side*0.95
+        const firstLegPart=k.root.children.length
         k.box('armoredFoot',[1.25,0.55,1.9],[x,0.65,0.35],'teal',true)
         k.box('toeArmor',[1.1,0.22,0.7],[x,0.96,0.9],'white')
         k.box('shin',[0.9,1.5,0.9],[x,1.65,0],'teal',true)
@@ -300,6 +309,15 @@ export function buildSentinel()
         k.box('kneeShield',[0.85,0.5,0.22],[x,2.6,0.48],'white')
         k.box('thigh',[0.8,1.2,0.8],[x,3.2,0],'dark',true)
         k.box('thighArmor',[0.85,0.85,0.25],[x,3.2,0.47],'white')
+        const leg=new THREE.Group()
+        leg.position.set(x,3.7,0)
+        for(const child of k.root.children.slice(firstLegPart))
+        {
+            child.position.sub(leg.position)
+            leg.add(child)
+        }
+        k.root.add(leg)
+        legs.push(leg)
         part('hipPlate',[1.05,0.6,0.9],[side*0.8,-0.85,0],'teal')
     }
     part('waist',[1.3,0.5,0.8],[0,-0.6,0],'dark')
@@ -353,5 +371,5 @@ export function buildSentinel()
     const sparks=Array.from({length:8},(_,i)=>k.sphere(`energySpark${i}`,0.09,[0,0.5,0],'glow'))
     k.colliders.push({shape:'cuboid',parameters:[1.65,2.5,0.85],position:{x:0,y:3.6,z:0}})
     const sign=k.display('sentinelSign',[2.5,0.65],[0,0.85,2.5])
-    return {...k,torso,head,arms,wheels,wings,turbines,badge,reactor,halo,sparks,sign,...sentinelDetails(k,torso,head,arms)}
+    return {...k,torso,head,legs,arms,wheels,wings,turbines,badge,reactor,halo,sparks,sign,...sentinelDetails(k,torso,head,arms,legs)}
 }

@@ -21,11 +21,18 @@ const template=formula.scene.clone(true)
 // Reproduce VisualVehicle moving the original chassis out of the loaded scene.
 formula.scene.getObjectByName('chassis').removeFromParent()
 assert(!formula.scene.getObjectByName('chassis'))
+const startingLights={mesh:new THREE.Mesh(),greenMaterial:new THREE.MeshBasicMaterial()}
 const game=globalThis.__utfrGame={ticker:{elapsedScaled:0,events:{on(){}}},objects:{add:(visual,physical)=>mounted.push({visual,physical})},
  interactivePoints:{create:(position,label,align,state,callback)=>{const point={position,label,callback};points.push(point);return point}},
  inputs:{interactiveButtons:{addItems(){},removeItems(){}}},player:{position:utfrSites.pit.clone()},modals:{open:name=>game.opened=name}}
+game.world={areas:{circuit:{startingLights}}}
 const exhibit=new UtfrExhibit(template)
 assert(labels.includes('UTFR · DRIVERLESS'))
+assert(labels.includes('FORMULA STYLE')&&labels.includes('EKF-SLAM'))
+for(const label of [exhibit.pit.plaque,exhibit.pit.telemetry,exhibit.mapping.status]){
+ assert(label.parent.rotation.x<0,'Low or small displays face the elevated driving camera')
+ assert(label.geometry.parameters.height>=0.76)
+}
 assert(exhibit.pit.car.children.some(n=>n.name==='chassis')&&exhibit.pit.car.children.filter(n=>n.name==='wheelContainer').length===4,'Display car has chassis plus four wheels')
 assert(exhibit.mapping.landmarks.every(mesh=>!mesh.visible));assert(!exhibit.mapping.path.visible)
 points.find(p=>p.label==='Run UTFR mapping demo').callback()
@@ -39,6 +46,15 @@ game.ticker.elapsedScaled=7;exhibit.update()
 assert(exhibit.mapping.miniCar.position.z>1,'The miniature car follows the planned route')
 game.ticker.elapsedScaled=13.1;exhibit.update()
 assert.equal(exhibit.startedAt,null);assert(labels.includes('LAP COMPLETE'))
+const sensorPoint=points.find(p=>p.label==='Toggle UTFR sensor view')
+sensorPoint.callback()
+for(let i=1;i<=10;i++){game.ticker.elapsedScaled=13.1+i/10;exhibit.update()}
+assert(exhibit.pit.car.position.y>2)
+assert(exhibit.pit.fan.visible)
+sensorPoint.callback()
+for(let i=1;i<=10;i++){game.ticker.elapsedScaled=14.1+i/10;exhibit.update()}
+assert(exhibit.pit.car.position.y<1.5)
+assert(!exhibit.pit.fan.visible)
 points.find(p=>p.label==='About UTFR Driverless').callback();assert.equal(game.opened,'utfr-driverless')
 exhibit.reset();assert(exhibit.mapping.landmarks.every(m=>!m.visible));assert(!exhibit.mapping.path.visible)
 console.log('Passed: real Formula rig reuse after vehicle setup; mapping phases, progressive route, lap, replay guard, overview and reset.')

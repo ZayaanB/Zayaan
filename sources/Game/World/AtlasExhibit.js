@@ -24,6 +24,7 @@ export class AtlasExhibit
         })
         const at = (x, y, z) => this.origin.clone().add(new THREE.Vector3(x, y, z))
         exhibitPoint(this.game, at(-2.6, 1.5, 4.2), 'Scan Atlas stories', () => {
+            if(this.startedAt !== null) return
             this.startedAt = this.game.ticker.elapsedScaled
             this.phase = -1
         })
@@ -36,7 +37,9 @@ export class AtlasExhibit
     {
         this.startedAt = null
         this.phase = -1
-        screenLabel(this.model.sign, ['ATLAS', 'EVERY HEADLINE HAPPENS SOMEWHERE', 'Scan stories · Explore the project'], '#ffc878', '#102c40')
+        this.model.tile.visible = false
+        this.model.cities.forEach(city => city.visible = false)
+        screenLabel(this.model.sign, ['ATLAS', 'SCAN STORIES'], '#ffc878', '#102c40')
     }
 
     update()
@@ -52,7 +55,21 @@ export class AtlasExhibit
         else if(activeIndex >= 0 && activeIndex !== this.phase)
         {
             this.phase = activeIndex
-            screenLabel(this.model.sign, ['ATLAS', atlasCities[activeIndex].name, 'ILLUSTRATIVE STORY SCAN'], '#ffc878', '#102c40')
+            screenLabel(this.model.sign, [atlasCities[activeIndex].name, 'STORY SCAN'], '#ffc878', '#102c40')
+        }
+
+        const scanning = this.startedAt !== null
+        const roofTarget = scanning ? 1.15 : 0
+        this.model.roof.forEach((leaf, i) => {
+            leaf.rotation.z = THREE.MathUtils.damp(leaf.rotation.z, (i === 0 ? 1 : -1) * roofTarget, 4, deltaTime)
+        })
+        this.model.meridian.rotation.y += deltaTime * (scanning ? 0.85 : 0.12)
+        this.model.tile.visible = scanning
+        if(scanning)
+        {
+            const cityTime = elapsed - activeIndex * 1.5
+            this.model.tile.position.y = 0.32 + 0.86 * THREE.MathUtils.smoothstep(cityTime, 0, 0.38)
+            this.model.cities.forEach((city, i) => city.visible = i === this.phase)
         }
 
         const globeRotation = this.model.globe.rotation

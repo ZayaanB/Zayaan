@@ -21,8 +21,7 @@ export class UtfrExhibit
         this.game.world.areas.circuit.startingLights.mesh.layers.disableAll()
         for(const livery of this.pit.liveries)screenLabel(livery,['UTFR'],'#8e2836','#fff3e5')
         screenLabel(this.pit.sign,['U OF T FORMULA RACING','DRIVERLESS · ENGINEERING PIT'],'#fff3e5','#8e2836')
-        screenLabel(this.pit.plaque,['UTFR · FORMULA STYLE','SENSOR EQUIPPED DEMONSTRATOR'])
-        screenLabel(this.pit.telemetry,['SENSOR TELEMETRY','EKF-SLAM','15 m planning horizon'])
+        screenLabel(this.pit.plaque,['UTFR','FORMULA STYLE'])
         screenLabel(this.mapping.sign,['MAPPING & PLANNING','EKF-SLAM · SPLINE CORRIDORS'])
         screenLabel(this.mapping.legend,['SENSE → PLAN → DRIVE'])
         screenLabel(this.gantry.sign,['UTFR · DRIVERLESS','U OF T FORMULA RACING'],'#fff3e5','#8e2836')
@@ -32,12 +31,26 @@ export class UtfrExhibit
             this.startedAt=this.game.ticker.elapsedScaled
             this.phase=null
         })
+        exhibitPoint(this.game,utfrSites.pit.clone().add(new THREE.Vector3(-3.55,1.5,2.35)),'Toggle UTFR sensor view',()=>{
+            this.sensorView=!this.sensorView
+            screenLabel(this.pit.telemetry,this.sensorView?['SENSOR VIEW','LIDAR · STEREO · GPS']:['EKF-SLAM','15 m HORIZON'])
+            if(this.sensorView&&this.startedAt===null)
+            {
+                this.startedAt=this.game.ticker.elapsedScaled
+                this.phase=null
+            }
+        })
         exhibitPoint(this.game,utfrSites.pit.clone().add(new THREE.Vector3(0,1.5,3.7)),'About UTFR Driverless',()=>this.game.modals.open('utfr-driverless'))
         this.game.ticker.events.on('tick',()=>this.update(),10)
     }
     reset()
     {
         this.startedAt=null;this.phase=null
+        this.sensorView=false
+        this.liftHeight=0
+        this.lastPitUpdate=null
+        this.updatePit(0)
+        screenLabel(this.pit.telemetry,['EKF-SLAM','15 m HORIZON'])
         this.mapping.landmarks.forEach(mesh=>mesh.visible=false)
         this.mapping.path.visible=false
         this.mapping.corridorEdges.forEach(mesh=>mesh.visible=false)
@@ -47,27 +60,43 @@ export class UtfrExhibit
         this.mapping.miniCar.rotation.y=-Math.PI/2
         screenLabel(this.mapping.status,['AUTONOMY DEMO','RUN MAPPING →'])
     }
+    updatePit(time)
+    {
+        const delta=this.lastPitUpdate===null?0:THREE.MathUtils.clamp(time-this.lastPitUpdate,0,0.1)
+        this.lastPitUpdate=time
+        this.liftHeight=THREE.MathUtils.damp(this.liftHeight,this.sensorView?0.88:0,4,delta)
+        const height=this.liftHeight
+        const angle=time*1.65
+        this.pit.car.position.y=1.425+height
+        this.pit.lift.position.y=0.4+height
+        this.pit.pistons.forEach(piston=>{
+            piston.position.y=0.36+height/2
+            piston.scale.y=Math.max(height,0.08)
+        })
+        this.pit.scanner.visible=this.sensorView
+        this.pit.sensorPulse.visible=this.sensorView
+        this.pit.fan.visible=this.sensorView
+        this.pit.sensorPulse.position.set(-0.61+Math.cos(angle)*1.6,2.55+height,Math.sin(angle)*1.6)
+        this.pit.scanner.position.y=2.55+height
+        this.pit.fan.position.y=2.55+height
+        this.pit.lidar.rotation.y=-angle
+        this.pit.fan.rotation.y=-angle
+    }
     update()
     {
         const time=this.game.ticker.elapsedScaled
         const startingLights=this.game.world.areas.circuit.startingLights
         for(const light of this.gantry.lights)
             light.material=!startingLights.mesh.visible?this.gantry.materials.lampOff:startingLights.mesh.material===startingLights.greenMaterial?this.gantry.materials.glow:this.gantry.materials.lampRed
-        if(this.game.player.position.distanceTo(utfrSites.pit)<40)
-        {
-            const angle=time*0.8
-            this.pit.sensorPulse.position.set(-0.61+Math.cos(angle)*1.6,2.55,Math.sin(angle)*1.6)
-            this.pit.scanner.scale.setScalar(1+Math.sin(time*1.3)*0.025)
-            this.pit.lidar.rotation.y=-time*0.8
-            this.pit.fan.rotation.y=-angle
-        }
+        if(this.game.player.position.distanceTo(utfrSites.pit)<40) this.updatePit(time)
+        else this.lastPitUpdate=null
         if(this.startedAt===null) return
         const t=time-this.startedAt
         const phase=t<3?0:t<5?1:2
         if(phase!==this.phase)
         {
             this.phase=phase
-            screenLabel(this.mapping.status,[['SENSE','MAPPING CONE LANDMARKS'],['PLAN','BUILDING SPLINE CORRIDOR'],['DRIVE','FOLLOWING PLANNED ROUTE']][phase])
+            screenLabel(this.mapping.status,[['SENSE','MAP CONES'],['PLAN','BUILD CORRIDOR'],['DRIVE','FOLLOW ROUTE']][phase])
         }
         this.mapping.landmarks.forEach((mesh,i)=>mesh.visible=t>i/32*3)
         this.mapping.path.visible=t>=3
@@ -98,7 +127,7 @@ export class UtfrExhibit
         {
             this.startedAt=null
             this.mapping.sensorRays.visible=false
-            screenLabel(this.mapping.status,['LAP COMPLETE','RUN MAPPING AGAIN →'])
+            screenLabel(this.mapping.status,['LAP COMPLETE','RUN AGAIN →'])
         }
     }
 }

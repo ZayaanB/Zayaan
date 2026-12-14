@@ -38,24 +38,41 @@ export function workshopDetails(k)
             for(let vent = 0; vent < 4; vent++)
                 k.box('serverVent', [0.09, 0.025, 0.025], [x - 0.37 + vent * 0.12, 0.48 + row * 0.36, -1.51], 'dark')
     }
-    const shards = []
+    const shards = [], drawers = []
     for(let i = 0; i < 16; i++)
     {
-        const x = (i % 8 - 3.5) * 0.49, z = 1.65 + Math.floor(i / 8) * 0.5
-        k.box('shardSocket', [0.44, 0.16, 0.42], [x, 0.16, z], 'blue')
-        k.box('shardRecess', [0.34, 0.025, 0.32], [x, 0.245, z], 'steel')
-        shards.push(k.box('shardActivity', [0.27, 0.025, 0.25], [x, 0.266, z], i < 8 ? 'glow' : 'amberGlow'))
+        const x = (i % 8 - 3.5) * 0.49, y = 0.46 + Math.floor(i / 8) * 0.36
+        k.box('shardSocket', [0.46, 0.32, 0.5], [x, y, 1.47], 'steel')
+        const drawer = new THREE.Group()
+        drawer.position.set(x, y, 1.74)
+        k.root.add(drawer)
+        k.mesh('shardDrawer', new THREE.BoxGeometry(0.39, 0.24, 0.42), [0, 0, 0], 'blue', drawer)
+        k.mesh('drawerPull', new THREE.BoxGeometry(0.2, 0.04, 0.05), [0, 0, 0.23], 'white', drawer)
+        shards.push(k.mesh('shardActivity', new THREE.BoxGeometry(0.28, 0.045, 0.035), [0, 0.074, 0.226], 'glow', drawer))
+        drawers.push(drawer)
     }
+    const gantry = new THREE.Group()
+    gantry.position.set(2.05, 1.16, 1.74)
+    k.root.add(gantry)
+    k.box('recoveryRail', [4.45, 0.09, 0.18], [0.08, 1.24, 1.74], 'steel')
+    for(const x of [-2.1, 2.25])
+        k.box('recoveryRailPost', [0.085, 1.22, 0.14], [x, 0.65, 1.74], 'steel')
+    k.mesh('recoveryCarriage', new THREE.BoxGeometry(0.26, 0.18, 0.28), [0, 0, 0], 'amberGlow', gantry)
+    const carrier = new THREE.Group()
+    gantry.add(carrier)
+    k.mesh('recoveryArm', new THREE.BoxGeometry(0.08, 0.31, 0.08), [0, 0.18, 0], 'steel', carrier)
+    const spare = k.mesh('replacementShard', new THREE.BoxGeometry(0.39, 0.24, 0.42), [0, 0, 0], 'teal', carrier)
     const journal = new THREE.Group()
     journal.position.set(1.85, 0.62, 0.65)
     k.root.add(journal)
     for(let i = 0; i < 4; i++)
         k.mesh('journalPlatter', new THREE.CylinderGeometry(0.35, 0.35, 0.055, 24), [0, i * 0.15, 0], i % 2 ? 'amberGlow' : 'dark', journal)
     k.box('journalCradle', [0.85, 0.12, 0.85], [1.85, 0.23, 0.65], 'white')
-    const journalLabel = k.display('journalLabel', [0.9, 0.38], [1.85, 1.44, 0.65])
-    const shardLabel = k.display('shardLabel', [2.2, 0.38], [0, 0.6, 1.3])
+    const journalLabel = k.display('journalLabel', [1.28, 0.69], [1.8, 1.46, 0.87])
+    journalLabel.parent.rotation.x = -0.28
+    const shardLabel = k.display('shardLabel', [2.2, 0.55], [0, 0.72, 1.31])
     k.box('vaultSignBacking', [3.43, 0.93, 0.19], [0, 3.8, -3.17], 'steel')
-    return { shards, journal, journalLabel, shardLabel }
+    return { shards, drawers, gantry, carrier, spare, journal, journalLabel, shardLabel }
 }
 
 export function contextDetails(k, cards)
@@ -89,22 +106,6 @@ export function contextDetails(k, cards)
         for(let slot = 0; slot < 4; slot++)
             k.box('terminalVent', [0.65, 0.04, 0.035], [x, 0.5 + slot * 0.12, 0.62], 'teal')
     }
-    const gyros = []
-    for(let i = 0; i < 3; i++)
-    {
-        const group = new THREE.Group()
-        group.position.set(0, 1.6, 0.25)
-        k.root.add(group)
-        const hoop = ring(k, 'contextGyroscope', 0.87 + i * 0.10, 0.022, [0, 0, 0], i === 1 ? 'amberGlow' : 'glow', group)
-        hoop.rotation.x = i * Math.PI / 3
-        k.mesh('orbitNode', new THREE.IcosahedronGeometry(0.075, 0), [0.87 + i * 0.1, 0, 0], 'white', group)
-        gyros.push(group)
-    }
-    const cageMaterial = new THREE.LineBasicMaterial({ color: '#fff3e5', transparent: true, opacity: 0.65 })
-    cageMaterial.userData.prevent = true
-    const cage = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.63)), cageMaterial)
-    cage.position.set(0, 1.6, 0.25)
-    k.root.add(cage)
     cards.forEach(card => {
         card.geometry.dispose()
         card.geometry = new THREE.BoxGeometry(0.34, 0.43, 0.035)
@@ -115,7 +116,23 @@ export function contextDetails(k, cards)
     for(const x of [-1.75, 1.75])
         path(k, 'contextConduit', [[x, 0.13, 1.1], [x, 0.13, 1.65], [0, 0.13, 1.65], [0, 0.13, 0.7]], 'teal', 0.035)
     k.box('gatewaySignMount', [3.94, 0.17, 0.25], [0, 4.35, -1.93], 'steel')
-    return { gyros, portals, cage }
+    const press = []
+    for(const side of [-1, 1])
+    {
+        k.box('pressGuide', [0.16, 1.45, 0.15], [side * 0.73, 1.76, 0.83], 'steel')
+        const jaw = new THREE.Group()
+        k.root.add(jaw)
+        k.mesh('pressJaw', new THREE.BoxGeometry(0.96, 0.13, 0.56), [0, 0, 0], 'steel', jaw)
+        k.mesh('pressJawStripe', new THREE.BoxGeometry(0.78, 0.06, 0.04), [0, 0, 0.3], 'amberGlow', jaw)
+        press.push(jaw)
+    }
+    const sorter = ring(k, 'documentScanner', 0.42, 0.055, [-1.28, 1.62, 0.83], 'iceBlue')
+    sorter.rotation.y = Math.PI / 2
+    const cartridge = k.box('contextCartridge', [0.48, 0.24, 0.36], [0, 1.62, 0.83], 'amberGlow')
+    k.mesh('cartridgeGrip', new THREE.BoxGeometry(0.31, 0.09, 0.035), [0, 0, 0.195], 'steel', cartridge)
+    k.box('sortingTray', [0.68, 0.07, 0.47], [-1.22, 1.22, 1.12], 'steel')
+    k.box('cartridgeRail', [4.7, 0.06, 0.11], [0, 1.21, 0.83], 'teal')
+    return { portals, press, sorter, cartridge }
 }
 
 export function healthcareDetails(k)
@@ -163,7 +180,17 @@ export function healthcareDetails(k)
         k.box('medicalDrawer', [1.1, 0.16, 0.48], [2.1, 0.43 + i * 0.2, -1.8], 'mint')
         k.box('drawerGrip', [0.28, 0.035, 0.035], [2.1, 0.43 + i * 0.2, -1.54], 'white')
     }
-    return { scannerHalo, rotor, sweep }
+    for(const side of [-1, 1])
+    {
+        k.mesh('scannerCarriageLeg', new THREE.BoxGeometry(0.16, 1.16, 0.26), [side * 1.25, -0.69, 0], 'steel', scannerHalo)
+        k.mesh('scannerCarriageShoe', new THREE.BoxGeometry(0.27, 0.15, 0.4), [side * 1.25, -1.17, 0], 'teal', scannerHalo)
+    }
+    k.box('sampleCard', [0.62, 0.045, 0.82], [-0.9, 1.18, 0.25], 'teal')
+    for(let i = 0; i < 3; i++)
+        k.box('sampleTrace', [0.41 - i * 0.09, 0.01, 0.045], [-0.93, 1.208, 0.02 + i * 0.16], 'white')
+    const resultLayers = ['iceBlue', 'glow', 'amberGlow'].map((material, i) =>
+        k.box('scanResultLayer', [0.87 - i * 0.17, 0.045, 0.29], [2.1, 2.92 + i * 0.115, 0.59], material))
+    return { scannerHalo, rotor, sweep, resultLayers }
 }
 
 export function courtDetails(k)
@@ -225,7 +252,7 @@ export function courtDetails(k)
     return { cameraLabels, cameraLights, target, landingRing, trackingRays }
 }
 
-export function sentinelDetails(k, torso, head, arms)
+export function sentinelDetails(k, torso, head, arms, legs)
 {
     const reactorRing = ring(k, 'reactorContainment', 0.35, 0.035, [0, -0.35, 0.84], 'amberGlow', torso)
     for(const side of [-1, 1])
@@ -235,13 +262,14 @@ export function sentinelDetails(k, torso, head, arms)
             k.mesh('ribVent', new THREE.BoxGeometry(0.38, 0.04, 0.065), [side * 0.81, -0.1 - i * 0.13, 0.7], 'white', torso)
             k.mesh('helmetVent', new THREE.BoxGeometry(0.14, 0.035, 0.04), [side * 0.35, -0.17 - i * 0.08, 0.59], 'dark', head)
         }
+        const leg = legs[side === -1 ? 0 : 1]
         for(const z of [-0.25, 0.25])
         {
-            const piston = k.mesh('legHydraulic', new THREE.CylinderGeometry(0.045, 0.045, 0.9, 8), [side * 1.32, 2.1, z], 'white')
+            const piston = k.mesh('legHydraulic', new THREE.CylinderGeometry(0.045, 0.045, 0.9, 8), [side * 0.37, -1.6, z], 'white', leg)
             piston.rotation.z = side * 0.14
         }
         for(let i = 0; i < 4; i++)
-            k.box('bootTread', [1.02, 0.04, 0.06], [side * 0.95, 0.43, 0.85 - i * 0.25], 'white')
+            k.mesh('bootTread', new THREE.BoxGeometry(1.02, 0.04, 0.06), [0, -3.27, 0.85 - i * 0.25], 'white', leg)
     }
     arms.forEach((arm, i) => {
         const side = i ? 1 : -1
@@ -281,5 +309,20 @@ export function sentinelDetails(k, torso, head, arms)
     }
     const chargingRing = ring(k, 'chargingSweep', 2.2, 0.022, [0, 0.5, 0], 'amberGlow')
     chargingRing.rotation.x = Math.PI / 2
-    return { reactorRing, shield, thrusters, pylons, chargingRing }
+    const chestDoors = [-1, 1].map(side => {
+        const hinge = new THREE.Group()
+        hinge.position.set(side * 0.35, -0.35, 1.06)
+        torso.add(hinge)
+        k.mesh('reactorArmorDoor', new THREE.BoxGeometry(0.36, 0.51, 0.12), [-side * 0.17, 0, 0], 'steel', hinge)
+        k.mesh('reactorArmorStripe', new THREE.BoxGeometry(0.045, 0.4, 0.03), [-side * 0.04, 0, 0.072], 'amberGlow', hinge)
+        return hinge
+    })
+    const stageLights = Array.from({length: 7}, (_, i) => {
+        const angle = (i - 3) * Math.PI / 15
+        const light = k.box('stageChargeSegment', [0.26, 0.025, 0.095],
+            [Math.sin(angle) * 2.48, 0.372, Math.cos(angle) * 2.38], 'amberGlow')
+        light.rotation.y = angle
+        return light
+    })
+    return { reactorRing, shield, thrusters, pylons, chargingRing, chestDoors, stageLights }
 }

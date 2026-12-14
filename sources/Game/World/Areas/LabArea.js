@@ -480,12 +480,15 @@ export class LabArea extends Area
                     path,
                     (sourceTexture) =>
                     {
-                        const loadedTexture=experienceCard(sourceTexture,labData.find(project=>project.image===key))
-                        loadedTexture.colorSpace = THREE.SRGBColorSpace
-                        loadedTexture.flipY = false
-                        loadedTexture.magFilter = THREE.LinearFilter
-                        loadedTexture.minFilter = THREE.LinearFilter
-                        loadedTexture.generateMipmaps = false
+                        const loadedTexture=experienceCard(sourceTexture,labData.find(project=>project.image===key),this.game.rendering.renderer)
+                        if(loadedTexture===sourceTexture)
+                        {
+                            loadedTexture.colorSpace = THREE.SRGBColorSpace
+                            loadedTexture.flipY = false
+                            loadedTexture.magFilter = THREE.LinearFilter
+                            loadedTexture.minFilter = THREE.LinearFilter
+                            loadedTexture.generateMipmaps = false
+                        }
 
                         resource.texture = loadedTexture
                         resource.loaded = true
@@ -854,16 +857,19 @@ export class LabArea extends Area
                             `lab/images/${project.imageMini}`,
                             (sourceTexture) =>
                             {
-                                const loadedTexture=experienceCard(sourceTexture,project)
+                                const loadedTexture=experienceCard(sourceTexture,project,this.game.rendering.renderer)
                                 const alpha = uniform(0)
                                 const textureColor = texture(loadedTexture).rgb
                                 gsap.to(alpha, { value: 1, duration: 1, overwrite: true })
 
-                                loadedTexture.colorSpace = THREE.SRGBColorSpace
-                                loadedTexture.flipY = false
-                                loadedTexture.magFilter = THREE.LinearFilter
-                                loadedTexture.minFilter = THREE.LinearFilter
-                                loadedTexture.generateMipmaps = false
+                                if(loadedTexture===sourceTexture)
+                                {
+                                    loadedTexture.colorSpace = THREE.SRGBColorSpace
+                                    loadedTexture.flipY = false
+                                    loadedTexture.magFilter = THREE.LinearFilter
+                                    loadedTexture.minFilter = THREE.LinearFilter
+                                    loadedTexture.generateMipmaps = false
+                                }
 
                                 const material = new MeshDefaultMaterial({
                                     colorNode: textureColor,

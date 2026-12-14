@@ -104,6 +104,53 @@ export function buildAtlas(earthTexture)
     k.profile('atlasConsoleTrim', [[-1.98,-0.06],[-1.78,0.16],[1.78,0.16],[1.98,-0.06]], 0.48, [0, 1.54, 3.36], 'brass')
     for(const x of [-1.65, 1.65])
         k.box('consoleInlay', [0.28, 0.042, 0.03], [x, 0.65, 3.63], 'amberGlow')
-    const sign = k.display('atlasSign', [3.5, 0.8], [0, 1.13, 3.62])
-    return { ...k, tilted, globe, hotspots, routes, sign }
+    const sign = k.display('atlasSign', [3.5, 0.9], [0, 1.13, 3.77])
+    sign.parent.rotation.x = -0.22
+    const roof = [-1, 1].map(side => {
+        const leaf = new THREE.Group()
+        leaf.position.set(side * 3.43, 4.35, 0)
+        k.root.add(leaf)
+        for(const z of [-1.9, 1.9])
+        {
+            const arch = k.mesh('observatoryRoofRib', new THREE.TorusGeometry(3.45, 0.065, 6, 32, Math.PI / 2),
+                [-side * 3.43, 0, z], 'brass', leaf)
+            arch.scale.x = side
+        }
+        for(let i = 0; i < 5; i++)
+        {
+            const angle = (i + 0.5) * Math.PI / 10
+            const slat = k.mesh('observatoryRoofSlat', new THREE.BoxGeometry(0.28, 0.075, 3.88),
+                [side * (Math.cos(angle) * 3.45 - 3.43), Math.sin(angle) * 3.45, 0], 'steel', leaf)
+            slat.rotation.z = -side * (Math.PI / 2 - angle)
+        }
+        return leaf
+    })
+    const tile = new THREE.Group()
+    tile.position.set(-2.65, 0.36, 2.08)
+    k.root.add(tile)
+    k.mesh('surveyTileBase', new THREE.BoxGeometry(1.28, 0.16, 1.05), [0, 0, 0], 'brass', tile)
+    const cities = atlasCities.map((city, index) => {
+        const relief = new THREE.Group()
+        tile.add(relief)
+        const geometry = new THREE.PlaneGeometry(1.18, 0.95)
+        const uv = geometry.attributes.uv
+        const centerU = (city.longitude + 180) / 360
+        const centerV = (city.latitude + 90) / 180
+        for(let i = 0; i < uv.count; i++)
+            uv.setXY(i, centerU + (uv.getX(i) - 0.5) * 0.075, centerV + (uv.getY(i) - 0.5) * 0.075)
+        const surface = new THREE.Mesh(geometry, earthMaterial)
+        surface.rotation.x = -Math.PI / 2
+        surface.position.y = 0.085
+        relief.add(surface)
+        for(let i = 0; i < 7; i++)
+        {
+            const angle = i * 2.4 + index
+            const height = 0.05 + ((i * 5 + index * 3) % 7) * 0.027
+            k.mesh('surveyReliefBlock', new THREE.BoxGeometry(0.075, height, 0.075),
+                [Math.cos(angle) * 0.31, 0.085 + height / 2, Math.sin(angle) * 0.28], 'steel', relief)
+        }
+        k.mesh('surveyLocationPin', new THREE.CylinderGeometry(0.035, 0.06, 0.36, 8), [0, 0.26, 0], 'amberGlow', relief)
+        return relief
+    })
+    return { ...k, tilted, globe, hotspots, routes, sign, meridian, roof, tile, cities }
 }

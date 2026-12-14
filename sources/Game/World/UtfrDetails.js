@@ -42,8 +42,9 @@ export function pitDetails(k, car)
         const chock = k.box('wheelChock', [0.22, 0.16, 0.35], [x + Math.sign(x) * 0.38, 0.39, z], 'coral')
         chock.rotation.z = -Math.sign(x) * 0.25
     }
-    const telemetry = k.display('pitTelemetry', [1.25, 0.8], [1.65, 2.35, -2.1])
-    k.box('telemetryStand', [0.08, 1.65, 0.08], [1.65, 1.15, -2.15], 'white')
+    const telemetry = k.display('pitTelemetry', [1.62, 1.04], [1.67, 2.36, -2.02])
+    telemetry.parent.rotation.x = -0.19
+    k.box('telemetryStand', [0.08, 1.65, 0.08], [1.67, 1.15, -2.12], 'white')
     for(const z of [-1.95, 1.95])
         k.box('pitFloorLight', [5.6, 0.025, 0.025], [0, 0.32, z], 'glow')
     for(let i = 0; i < 5; i++)
@@ -87,8 +88,8 @@ export function mappingDetails(k)
     const phaseLights = []
     for(let i = 0; i < 3; i++)
     {
-        k.box('mappingPhaseSocket', [0.75, 0.16, 0.3], [-1.1 + i * 1.1, 1.04, 1.98], 'dark')
-        phaseLights.push(k.box('mappingPhaseLight', [0.58, 0.035, 0.14], [-1.1 + i * 1.1, 1.145, 1.98], 'glow'))
+        k.box('mappingPhaseSocket', [0.75, 0.16, 0.3], [-1.1 + i * 1.1, 1.17, 1.98], 'dark')
+        phaseLights.push(k.box('mappingPhaseLight', [0.58, 0.035, 0.14], [-1.1 + i * 1.1, 1.275, 1.98], 'glow'))
     }
     for(const x of [-2.55, 2.55]) k.box('mappingSignPost', [0.07, 2.4, 0.07], [x, 1.55, -1.93], 'teal')
     const legend = k.display('mappingLegend', [2.6, 0.4], [0, 2.2, -1.86])

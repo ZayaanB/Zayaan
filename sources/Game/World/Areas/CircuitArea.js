@@ -9,6 +9,7 @@ import { add, color, float, Fn, max, mix, normalGeometry, objectPosition, PI, po
 import { alea } from 'seedrandom'
 import { InputFlag } from '../../InputFlag.js'
 import { Area } from './Area.js'
+import { modelTextTexture } from '../ModelTextTexture.js'
 import { timeToRaceString, timeToReadableString } from '../../utilities/time.js'
 
 export class CircuitArea extends Area
@@ -691,14 +692,14 @@ export class CircuitArea extends Area
     {
         this.banners = this.references.items.get('banners')
         const canvas=document.createElement('canvas')
-        canvas.width=256;canvas.height=1024
+        canvas.width=512;canvas.height=2048
         const context=canvas.getContext('2d')
-        context.fillStyle='#8e2836';context.fillRect(0,0,256,1024)
-        context.strokeStyle='#fff3e5';context.lineWidth=10;context.strokeRect(12,12,232,1000)
-        context.fillStyle='#fff3e5';context.font='800 160px Nunito, sans-serif';context.textAlign='center'
-        for(const [i,letter] of [...'UTFR'].entries())context.fillText(letter,128,210+i*220)
-        const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace
-        const material=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide})
+        context.fillStyle='#8e2836';context.fillRect(0,0,canvas.width,canvas.height)
+        context.strokeStyle='#fff3e5';context.lineWidth=20;context.strokeRect(24,24,464,2000)
+        context.fillStyle='#fff3e5';context.font='900 320px Nunito, sans-serif';context.textAlign='center'
+        for(const [i,letter] of [...'UTFR'].entries())context.fillText(letter,canvas.width/2,420+i*440)
+        const map=modelTextTexture(canvas,this.game.rendering.renderer)
+        const material=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,toneMapped:false})
         material.userData.prevent=true
         for(const banner of this.banners)banner.material=material
     }

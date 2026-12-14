@@ -32,11 +32,25 @@ export function buildUtfrPit(formula)
     k.box('wheelStand',[0.85,0.12,0.7],[2.8,0.36,-1.8],'teal')
     for(const x of [-2.85,2.85]) k.box('pitSignPost',[0.26,4.02,0.32],[x,2.31,-2.35],'burgundy',true)
     const sign=k.display('utfrPitSign',[6.2,0.85],[0,3.85,-2.35])
-    const plaque=k.display('utfrCarPlaque',[2.8,0.65],[0,0.91,2.45])
+    const plaque=k.display('utfrCarPlaque',[3.02,0.81],[0,0.97,2.56])
+    plaque.parent.rotation.x=-0.3
     const scanner=k.mesh('pitSensorSweep',new THREE.TorusGeometry(1.6,0.025,6,48),[-0.61,2.55,0],'glow')
     scanner.rotation.x=-Math.PI/2
     const sensorPulse=k.sphere('pitSensorPulse',0.07,[0,2.55,0],'glow')
-    return {...k,car,sign,plaque,scanner,sensorPulse,liveries,...pitDetails(k,car)}
+    const lift = new THREE.Group()
+    lift.position.y = 0.4
+    k.root.add(lift)
+    for(const z of [-0.98, 0.98])
+    {
+        k.mesh('liftRunway', new THREE.BoxGeometry(3.65, 0.12, 0.36), [0, 0, z], 'steel', lift)
+        k.mesh('liftRunwayStripe', new THREE.BoxGeometry(3.35, 0.025, 0.045), [0, 0.075, z], 'amberGlow', lift)
+    }
+    const pistons = [-1.15, 1.15].map(x => {
+        k.box('liftFoot', [0.7, 0.12, 1.8], [x, 0.36, 0], 'burgundy')
+        return k.cylinder('liftPiston', 0.12, 1, [x, 0.44, 0], 'white')
+    })
+    return {...k,car,sign,plaque,scanner,sensorPulse,liveries,lift,pistons,...pitDetails(k,car)}
+
 }
 
 export function mappingPoint(t)
@@ -78,7 +92,8 @@ export function buildUtfrMapping()
     const scan=k.mesh('mappingSweep',new THREE.TorusGeometry(0.32,0.012,4,24),[0,0,0],'glow',miniCar);scan.rotation.x=-Math.PI/2
     const uncertainty=k.mesh('localizationEllipse',new THREE.TorusGeometry(0.24,0.012,4,24),[0,0,0],'amberGlow',miniCar);uncertainty.rotation.x=-Math.PI/2
     const sign=k.display('utfrMappingSign',[5.4,0.8],[0,2.95,-1.93])
-    const status=k.display('mappingStatus',[3.5,0.5],[0,0.65,2.02])
+    const status=k.display('mappingStatus',[3.8,0.76],[0,0.79,2.18])
+    status.parent.rotation.x=-0.3
     return {...k,cones,landmarks,path,miniCar,scan,uncertainty,sign,status,...mappingDetails(k)}
 }
 
