@@ -1,22 +1,23 @@
 import { clamp } from 'three/src/math/MathUtils.js'
 import { Game } from './Game.js'
 import { Minimap } from './Minimap.js'
+import { atlasSite, contextSite, healthcareSite, refAiSite, sentinelSite, workshopSite } from '../data/exhibits.js'
 
 export const mapLocations = [
             { name: 'Achievements', respawnName: 'achievements', offset: { x: 0, y: -0.01 } },
             { name: 'Pool of Doom', respawnName: 'altar', offset: { x: 0, y: -0.05 } },
             { name: 'Credits', respawnName: 'behindTheScene', offset: { x: 0.01, y: 0 } },
-            { name: 'Ref.AI Table Tennis', respawnName: 'bowling', offset: { x: -0.08, y: 0.03 } },
-            { name: 'ZB Robot', respawnName: 'sentinel', offset: { x: 0.025, y: -0.015 } },
+            { name: 'Ref.AI Table Tennis', respawnName: 'bowling', position: refAiSite },
+            { name: 'ZB Robot', respawnName: 'sentinel', position: sentinelSite },
             { name: 'Career', respawnName: 'career', offset: { x: 0, y: -0.06 } },
             { name: 'UTFR Circuit', respawnName: 'circuit', offset: { x: -0.08, y: -0.05 } },
-            { name: 'Halo Healthcare', respawnName: 'healthcare', offset: { x: -0.02, y: -0.01 } },
+            { name: 'Halo Healthcare', respawnName: 'healthcare', position: healthcareSite },
             { name: 'Experiences', respawnName: 'lab', offset: { x: -0.03, y: 0 } },
             { name: 'Landing', respawnName: 'landing', offset: { x: 0.02, y: 0 } },
             { name: 'Projects', respawnName: 'projects', offset: { x: 0, y: -0.02 } },
-            { name: 'Context Sync', respawnName: 'contextsync', offset: { x: 0, y: 0 } },
-            { name: 'Atlas Globe', respawnName: 'atlas', offset: { x: 0.015, y: -0.035 } },
-            { name: 'Computing Workshop', respawnName: 'workshop', offset: { x: 0, y: 0.01 } },
+            { name: 'Context Sync', respawnName: 'contextsync', position: contextSite },
+            { name: 'Atlas Globe', respawnName: 'atlas', position: atlasSite },
+            { name: 'Computing Workshop', respawnName: 'workshop', position: workshopSite },
             { name: 'Social', respawnName: 'social', offset: { x: -0.01, y: -0.04 } },
             { name: 'Time Machine', respawnName: 'timeMachine', offset: { x: 0, y: 0 } },
         ]
@@ -69,8 +70,8 @@ export class Map
 
         for(const item of this.locations.items)
         {
-            const respawn = this.game.respawns.getByName(item.respawnName)
-            const mapPosition = this.worldToMap(respawn.position)
+            const mapPosition = this.locationToMap(item)
+            if(!mapPosition) continue
 
             // HTML
             const html = /* html */`
@@ -83,8 +84,8 @@ export class Map
             const element = document.createElement('div')
             element.classList.add('location')
             element.innerHTML = html
-            element.style.left = `${(mapPosition.x + item.offset.x)* 100}%`
-            element.style.top = `${(mapPosition.y + item.offset.y)* 100}%`
+            element.style.left = `${(mapPosition.x + (item.offset?.x ?? 0)) * 100}%`
+            element.style.top = `${(mapPosition.y + (item.offset?.y ?? 0)) * 100}%`
             element.style.zIndex = Math.round(mapPosition.y * 1000)
             
             this.element.append(element)
@@ -163,6 +164,12 @@ export class Map
                     this.game.modals.close()
             }
         })
+    }
+
+    locationToMap(location)
+    {
+        const position = location.position ?? this.game.respawns.getByName(location.respawnName)?.position
+        return position ? this.worldToMap(position) : null
     }
 
     worldToMap(coordinates)
